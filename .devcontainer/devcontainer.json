@@ -1,0 +1,37 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/ubuntu
+{
+	"name": "Higress Dev Container",
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": ".."
+	},
+	"features": {
+		"ghcr.io/devcontainers/features/docker-in-docker:2": {}
+	},
+	"runArgs": [
+		"--privileged"
+	],
+	// "containerEnv": {
+	// 	"GOPROXY": "https://proxy.golang.org",
+	// },
+	"mounts": [
+		"source=higress-main-go,target=/go,type=volume",
+		"source=higress-main-gocache,target=/root/.cache/go-build,type=volume",
+		"source=higress-main-cargo,target=/root/.cargo,type=volume",
+		"source=higress-main-rustup,target=/root/.rustup,type=volume",
+        // persistence docker data
+        "source=higress-docker-data,target=/var/lib/docker"
+	],
+	"postCreateCommand": {
+		"docker completion": "docker completion bash > /etc/bash_completion.d/docker-prompt"
+	},
+	"remoteUser": "root",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"eamodio.gitlens"
+			]
+		}
+	}
+}
