@@ -16,6 +16,10 @@
 
 set -euo pipefail
 
+if [[ "${VERBOSE}" == "1" ]]; then
+    set -x
+fi
+
 SCRIPT_DIR="$(cd "$(dirname -- "$0")" &> /dev/null && pwd)"
 source "${SCRIPT_DIR}/setup-istio-env.sh"
 

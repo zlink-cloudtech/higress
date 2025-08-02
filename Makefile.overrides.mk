@@ -18,10 +18,20 @@
 # test cases fail within Docker, and Mac + Docker isn't quite perfect.
 # For more information see: https://github.com/istio/istio/pull/19322/
 
+# for compiling in container
 BUILD_WITH_CONTAINER ?= 0
 CONTAINER_OPTIONS = --mount type=bind,source=/tmp,destination=/tmp --net=host
 
 GENERATE_API ?= 0
+
+# release
+# ENVOY_PACKAGE_URL_PATTERN ?= http|https|file://...
+# ISTIO_ZTUNNEL_RELEASE_URL ?= http|https|file://...
+# SUPERCRONIC_URL           ?= http|https|file://...
+
+# debug
+VERBOSE ?= 0
+
 
 ifeq ($(GENERATE_API),1)
 BUILD_WITH_CONTAINER = 1
@@ -33,5 +43,18 @@ ifeq ($(BUILD_WITH_CONTAINER),1)
 PHONYS := $(shell ls | grep -v Makefile)
 .PHONY: $(PHONYS)
 $(PHONYS):
+	@echo "Running in container: $(MAKE_DOCKER) $@"
 	@$(MAKE_DOCKER) $@
 endif
+
+# Build buildtools image - this is not part of containerized build process
+# as it's building the base infrastructure image itself
+build-buildtools-image:
+	$(eval IMG := $(shell source tools/hack/setup_env.sh && echo $$IMG))
+	$(eval TARGET_ARCH := $(shell source tools/hack/setup_env.sh && echo $$TARGET_ARCH))
+	@echo "Building buildtools image with IMG: $(IMG) for architecture: $(TARGET_ARCH)"
+	docker build \
+		--build-arg GOARCH=$(TARGET_ARCH) \
+		-t "$(IMG)" \
+		-f docker/Dockerfile.buildtools \
+		.

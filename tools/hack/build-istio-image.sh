@@ -15,6 +15,9 @@
 # limitations under the License.
 
 set -euo pipefail
+if [[ "${VERBOSE}" == "1" ]]; then
+    set -x
+fi
 
 source "$(dirname -- "$0")/setup-istio-env.sh"
 
@@ -55,4 +58,5 @@ GOOS_LOCAL=linux TARGET_OS=linux TARGET_ARCH=${TARGET_ARCH} \
     HUB="${HUB}" \
     TAG="${TAG}" \
     IMG=${BUILD_TOOLS_IMG} \
+    SUPERCRONIC_URL="${SUPERCRONIC_URL}" \
     make "$@"

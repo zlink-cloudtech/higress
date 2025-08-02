@@ -23,6 +23,10 @@
 
 set -e
 
+if [[ "${VERBOSE}" == "1" ]]; then
+    set -x
+fi
+
 WD=$(dirname "$0")
 WD=$(cd "$WD"; pwd)
 
